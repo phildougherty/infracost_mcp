@@ -5,6 +5,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema,
   ErrorCode,
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
@@ -30,6 +32,7 @@ import {
   DeleteGuardrailSchema,
   UploadCustomPropertiesSchema,
 } from './tools.js';
+import { USAGE_RESOURCES, getUsageResourceContent } from './resources.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -59,6 +62,7 @@ const server = new Server(
   {
     capabilities: {
       tools: {},
+      resources: {},
     },
   }
 );
@@ -780,6 +784,39 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       default:
         throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
     }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new McpError(ErrorCode.InternalError, error.message);
+    }
+    throw error;
+  }
+});
+
+server.setRequestHandler(ListResourcesRequestSchema, async () => {
+  return {
+    resources: USAGE_RESOURCES.map((resource) => ({
+      uri: resource.uri,
+      name: resource.name,
+      description: resource.description,
+      mimeType: resource.mimeType,
+    })),
+  };
+});
+
+server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  try {
+    const { uri } = request.params;
+    const content = getUsageResourceContent(uri);
+
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: 'text/yaml',
+          text: content,
+        },
+      ],
+    };
   } catch (error) {
     if (error instanceof Error) {
       throw new McpError(ErrorCode.InternalError, error.message);
