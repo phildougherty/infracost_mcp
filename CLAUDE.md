@@ -45,6 +45,7 @@ The server runs on stdio and will log configuration on startup. Use `.mcp.json` 
 - Initializes MCP server using `@modelcontextprotocol/sdk`
 - Loads `.env` for `INFRACOST_SERVICE_TOKEN` and `INFRACOST_ORG`
 - Registers 16 tools exposed to Claude
+- Exposes 4 MCP resources for Infracost usage YAML files
 - Routes tool requests to `InfracostTools` class methods
 - All tool calls validate input via Zod schemas
 
@@ -84,6 +85,17 @@ Contains TypeScript interfaces and Zod schemas for:
 - API request/response types (tagging policies, guardrails)
 - Configuration and result types
 - Zod schemas are exported for validation in tools.ts
+
+### MCP Resources (src/resources.ts)
+
+Provides predefined Infracost usage YAML files as MCP resources:
+
+- **Small defaults** (`infracost://usage/small`): $5/month usage defaults for development environments
+- **Medium defaults** (`infracost://usage/medium`): $10/month usage defaults for staging environments
+- **Large defaults** (`infracost://usage/large`): $20/month usage defaults for production environments
+- **Example template** (`infracost://usage/example`): Example usage file showing how to customize values
+
+These resources can be accessed by Claude to help users understand and create Infracost usage files. The YAML files are stored in the `resources/` directory and loaded by `getUsageResourceContent()`.
 
 ## Key Implementation Details
 

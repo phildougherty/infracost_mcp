@@ -10,6 +10,7 @@ MCP server that lets Claude interact with Infracost for Terraform cost estimatio
 - Set up cost guardrails that block expensive PRs
 - Post cost comments to GitHub/GitLab/Azure/Bitbucket PRs
 - Upload custom properties for resource classification
+- Access predefined usage YAML files for cost estimation
 
 ## Prerequisites
 
@@ -189,10 +190,22 @@ See [docs/EXAMPLES.md](docs/EXAMPLES.md) for more detailed examples.
 **Custom Properties:**
 - `infracost_cloud_upload_custom_properties` - Upload custom property values via CSV
 
+### MCP Resources
+
+The server provides predefined Infracost usage YAML files as MCP resources:
+
+- `infracost://usage/small` - Small usage defaults ($5/month) for development environments
+- `infracost://usage/medium` - Medium usage defaults ($10/month) for staging environments
+- `infracost://usage/large` - Large usage defaults ($20/month) for production environments
+- `infracost://usage/example` - Example template showing how to customize usage values
+
+These resources can be used to understand Infracost usage files or as templates for creating custom usage configurations. Claude can access these resources directly to help you set up cost estimation with realistic usage patterns.
+
 ## Project Structure
 
 - `src/` - TypeScript source code
 - `dist/` - Compiled JavaScript output (created by `npm run build`)
+- `resources/` - Predefined Infracost usage YAML files
 - `docs/` - Additional documentation and examples
 - `.claude/` - Claude Code agent configuration
 
